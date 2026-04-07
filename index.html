@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Karakter Anak Hebat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-blue-50 min-h-screen font-sans pb-10 text-slate-800">
+
+    <div id="loader" class="hidden fixed inset-0 bg-white/90 z-[99] flex flex-col items-center justify-center">
+        <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+        <p class="mt-4 font-bold text-blue-600">Sedang Memproses...</p>
+    </div>
+
+    <div id="page-login" class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white p-8 rounded-[2.5rem] shadow-2xl w-full max-w-md border-b-8 border-blue-200">
+            <div class="text-center mb-8">
+                <div class="bg-blue-600 w-16 h-16 rounded-2xl flex items-center justify-center text-white text-3xl mx-auto mb-4">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h1 class="text-2xl font-black text-slate-800 uppercase tracking-tight">Anak Indonesia Hebat</h1>
+            </div>
+
+            <div class="space-y-4">
+                <input type="text" id="l-id" placeholder="NISN / ID Pegawai" class="w-full p-4 bg-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="password" id="l-ps" placeholder="Password" class="w-full p-4 bg-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="l-kls" placeholder="Kelas (Contoh: 1A, 2B, 6D)" class="w-full p-4 bg-slate-100 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 uppercase font-bold text-blue-600">
+                
+                <div class="grid grid-cols-2 gap-3 pt-4">
+                    <button onclick="handleLogin('siswa')" class="bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-100">Siswa</button>
+                    <button onclick="handleLogin('guru')" class="bg-emerald-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-emerald-100">Guru</button>
+                </div>
+                <button onclick="adminMode()" class="w-full text-[10px] text-slate-300 font-bold tracking-widest mt-6 uppercase">Login Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <header class="bg-white border-b p-6 flex justify-between items-center sticky top-0 z-40">
+            <div>
+                <h2 class="font-black text-slate-800" id="u-name">Nama Pengguna</h2>
+                <p class="text-[10px] text-blue-500 font-bold uppercase" id="u-info">Role • Kelas</p>
+            </div>
+            <button onclick="location.reload()" class="w-10 h-10 bg-red-50 text-red-500 rounded-full flex items-center justify-center"><i class="fas fa-sign-out-alt"></i></button>
+        </header>
+
+        <main class="p-6 max-w-2xl mx-auto">
+            <div id="v-siswa" class="hidden space-y-4">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-4 border-orange-400">
+                    <p class="font-bold mb-3">1. Tadi Bangun Jam Berapa?</p>
+                    <div class="grid grid-cols-4 gap-2">
+                        ${['04.00','05.00','06.00','07.00'].map(j => `
+                            <label class="block"><input type="radio" name="bgn" value="${j}" class="hidden peer"><div class="peer-checked:bg-orange-400 peer-checked:text-white p-2 text-xs font-bold border rounded-xl text-center transition cursor-pointer">${j}</div></label>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-4 border-blue-400">
+                    <p class="font-bold mb-3">2. Rajin Beribadah</p>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl cursor-pointer"><input type="checkbox" id="k2a" class="w-5 h-5"> <span class="text-sm font-medium">Beribadah Wajib</span></label>
+                        <label class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl cursor-pointer"><input type="checkbox" id="k2b" class="w-5 h-5"> <span class="text-sm font-medium">Membaca Kitab Suci</span></label>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-4 border-purple-400">
+                    <p class="font-bold mb-3">5. Gemar Belajar</p>
+                    <label class="flex items-center gap-3 mb-3"><input type="checkbox" id="k5" class="w-5 h-5"> <span class="text-sm">Saya Belajar Hari Ini</span></label>
+                    <input type="text" id="materi" placeholder="Belajar materi apa?" class="w-full p-3 bg-slate-100 rounded-xl text-sm outline-none">
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-4 border-teal-400">
+                    <p class="font-bold mb-3">6. Bermasyarakat</p>
+                    <label class="flex items-center gap-3 mb-3"><input type="checkbox" id="k6" class="w-5 h-5"> <span class="text-sm">Saya Membantu Orang Lain</span></label>
+                    <textarea id="catatan" placeholder="Membantu apa? (Contoh: Menolong teman)" class="w-full p-3 bg-slate-100 rounded-xl text-sm outline-none" rows="2"></textarea>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-4 border-indigo-400">
+                    <p class="font-bold mb-3">7. Tidur Tadi Malam Jam Berapa?</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        ${['20.00','21.00','22.00'].map(j => `
+                            <label class="block"><input type="radio" name="tdr" value="${j}" class="hidden peer"><div class="peer-checked:bg-indigo-400 peer-checked:text-white p-2 text-xs font-bold border rounded-xl text-center transition cursor-pointer">${j}</div></label>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <button onclick="submitJurnal()" class="w-full bg-blue-600 text-white p-5 rounded-3xl font-black text-xl shadow-xl shadow-blue-100 active:scale-95 transition-transform uppercase">Kirim Jurnal ✨</button>
+            </div>
+
+            <div id="v-guru" class="hidden space-y-6">
+                <div id="stat-cards" class="grid grid-cols-2 gap-3"></div>
+                <div class="bg-white p-4 rounded-3xl shadow-sm"><canvas id="mainChart"></canvas></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbxTJxOsk89rexiluQ23Yt8m3IxSS4ohhDxPiQ1WTv27hH4y-B45Q_gGupEgviPOVdSKRA/exec";
+        let user = {};
+
+        const toggleLoad = (s) => document.getElementById('loader').classList.toggle('hidden', !s);
+
+        async function handleLogin(role) {
+            toggleLoad(true);
+            const id = document.getElementById('l-id').value;
+            const ps = document.getElementById('l-ps').value;
+            const kl = document.getElementById('l-kls').value.toUpperCase();
+
+            try {
+                const res = await fetch(`${API_URL}?action=login&role=${role}&id=${id}&pass=${ps}&kelas=${kl}`, {method:'POST'});
+                const data = await res.json();
+
+                if (data.status === "success") {
+                    user = {...data, id, kelas: kl};
+                    document.getElementById('page-login').classList.add('hidden');
+                    document.getElementById('app').classList.remove('hidden');
+                    document.getElementById('u-name').innerText = data.nama;
+                    document.getElementById('u-info').innerText = `${data.role} • KELAS ${kl}`;
+                    
+                    if (data.role === 'siswa') document.getElementById('v-siswa').classList.remove('hidden');
+                    else initDashboard();
+                } else alert(data.message);
+            } catch (e) { alert("Gagal terhubung ke server"); }
+            toggleLoad(false);
+        }
+
+        async function submitJurnal() {
+            toggleLoad(true);
+            const bgn = document.querySelector('input[name="bgn"]:checked')?.value || "-";
+            const tdr = document.querySelector('input[name="tdr"]:checked')?.value || "-";
+            
+            const body = {
+                id: user.id, nama: user.nama, kelas: user.kelas,
+                k1: bgn, k2a: document.getElementById('k2a').checked?1:0, k2b: document.getElementById('k2b').checked?1:0,
+                k3: 1, k4: 1, k5: document.getElementById('k5').checked?1:0, materi: document.getElementById('materi').value,
+                k6: document.getElementById('k6').checked?1:0, catatan: document.getElementById('catatan').value, k7: tdr
+            };
+
+            await fetch(`${API_URL}?action=simpanJurnal`, {method:'POST', body: JSON.stringify(body)});
+            alert("HEBAT! Jurnal kamu sudah tersimpan.");
+            location.reload();
+        }
+
+        async function initDashboard() {
+            document.getElementById('v-guru').classList.remove('hidden');
+            const res = await fetch(`${API_URL}?action=getStats&kelas=${user.kelas}`, {method:'POST'});
+            const d = await res.json();
+
+            const labels = ["Bangun", "Ibadah", "Olahraga", "Makan", "Belajar", "Sosial", "Tidur"];
+            const colors = ['#fb923c', '#60a5fa', '#f87171', '#34d399', '#a78bfa', '#2dd4bf', '#818cf8'];
+
+            let html = "";
+            d.data.forEach((v, i) => {
+                html += `<div class="bg-white p-4 rounded-2xl shadow-sm border-l-4" style="border-color:${colors[i]}">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">${labels[i]}</p>
+                    <p class="text-xl font-black" style="color:${colors[i]}">${v}%</p>
+                </div>`;
+            });
+            document.getElementById('stat-cards').innerHTML = html;
+
+            new Chart(document.getElementById('mainChart'), {
+                type: 'bar',
+                data: { labels: labels, datasets: [{ data: d.data, backgroundColor: colors, borderRadius: 8 }] },
+                options: { plugins: { legend: { display: false } }, scales: { y: { max: 100, beginAtZero: true } } }
+            });
+        }
+
+        function adminMode() {
+            document.querySelectorAll('button')[1].classList.add('hidden');
+            document.querySelectorAll('button')[0].onclick = () => handleLogin('admin');
+            alert("Mode Admin Aktif. Masukkan ID & Pass Admin.");
+        }
+    </script>
+</body>
+</html>
